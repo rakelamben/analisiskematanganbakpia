@@ -11,10 +11,10 @@ from PIL import Image
 import streamlit as st
 
 from src.charts import (
+    build_color_boxplot,
     build_color_histograms,
     build_fdr_ranking_chart,
     build_glcm_comparison_chart,
-    build_lab_boxplot,
     build_pca_comparison_charts,
     format_feature_label,
 )
@@ -678,14 +678,18 @@ def render_results_page() -> None:
             "Ruang warna CIE Lab memisahkan kecerahan (L*) dan warna kecokelatan (a*, b*) secara jelas, "
             "sehingga pergeseran dari pucat (Undercooked) ke cokelat gelap (Overcooked) terlihat tegas."
         ),
-        how_to_read="Pilih ruang warna di bawah; pada histogram, kurva yang saling bergeser ke kiri/kanan menandakan pemisahan warna yang kuat.",
+        how_to_read="Pilih ruang warna di bawah untuk memperbarui histogram dan boxplot sebaran rata-rata; kurva atau kotak yang bergeser terpisah menandakan daya pisah warna yang kuat.",
     )
 
-    space_choice = st.radio("Pilih Ruang Warna untuk Visualisasi Histogram ROI:", options=["Lab", "HSV", "RGB"], horizontal=True)
+    space_choice = st.radio(
+        "Pilih Ruang Warna untuk Visualisasi Histogram dan Sebaran Rata-Rata ROI:",
+        options=["Lab", "HSV", "RGB"],
+        horizontal=True,
+    )
     fig_hist = build_color_histograms(res.artifacts, space_choice)
     st.plotly_chart(fig_hist, width="stretch", theme=None, config=PLOTLY_CONFIG)
 
-    fig_box = build_lab_boxplot(res.features_df)
+    fig_box = build_color_boxplot(res.features_df, space_choice)
     st.plotly_chart(fig_box, width="stretch", theme=None, config=PLOTLY_CONFIG)
 
     with st.expander("Tabel Lengkap 36 Fitur Color Moments (RGB, HSV, CIE Lab) per Sampel", expanded=False):

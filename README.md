@@ -47,7 +47,7 @@ analisiskematanganbakpia/
     ├── features_all_samples.csv                     # Tabel 41 fitur per sampel
     ├── summary_by_category.csv                      # Statistik Mean, Std, Min, Max per kategori
     ├── method_comparison.csv                        # Perbandingan metrik separabilitas 5 skema
-    └── poster_assets/                               # 7 aset grafik & inspeksi visual 300 DPI siap poster
+    └── poster_assets/                               # 11 aset grafik & inspeksi visual 300 DPI siap poster (CIE Lab/RGB/HSV, GLCM, PCA, FDR)
 ```
 
 ## Cara Menjalankan Proyek

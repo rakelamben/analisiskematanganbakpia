@@ -153,13 +153,40 @@ def build_color_histograms(artifacts: list, space_choice: str) -> go.Figure:
     return fig
 
 
-def build_lab_boxplot(features_df: pd.DataFrame) -> go.Figure:
-    """Boxplot rata-rata CIE L*a*b* dengan label kanal bahasa manusia."""
-    channel_map = [
-        ("Lab_L_mean", "Kecerahan (L*)"),
-        ("Lab_a_mean", "Merah-Hijau (a*)"),
-        ("Lab_b_mean", "Biru-Kuning (b*)"),
-    ]
+def build_color_boxplot(features_df: pd.DataFrame, space_choice: str = "Lab") -> go.Figure:
+    """Boxplot rata-rata kanal warna untuk ruang warna Lab, HSV, atau RGB."""
+    space_cfg = {
+        "Lab": {
+            "channels": [
+                ("Lab_L_mean", "Kecerahan (L*)"),
+                ("Lab_a_mean", "Merah-Hijau (a*)"),
+                ("Lab_b_mean", "Biru-Kuning (b*)"),
+            ],
+            "title": "Sebaran Rata-Rata CIE L*a*b* Antar Kondisi Kematangan",
+            "xaxis": "Komponen Warna CIE Lab",
+        },
+        "HSV": {
+            "channels": [
+                ("HSV_H_mean", "Nada Warna (H)"),
+                ("HSV_S_mean", "Kepekatan (S)"),
+                ("HSV_V_mean", "Kecerahan (V)"),
+            ],
+            "title": "Sebaran Rata-Rata HSV Antar Kondisi Kematangan",
+            "xaxis": "Komponen Warna HSV",
+        },
+        "RGB": {
+            "channels": [
+                ("RGB_R_mean", "Kanal Merah (R)"),
+                ("RGB_G_mean", "Kanal Hijau (G)"),
+                ("RGB_B_mean", "Kanal Biru (B)"),
+            ],
+            "title": "Sebaran Rata-Rata RGB Antar Kondisi Kematangan",
+            "xaxis": "Komponen Warna RGB",
+        },
+    }
+    cfg = space_cfg.get(space_choice, space_cfg["Lab"])
+    channel_map = cfg["channels"]
+
     fig = go.Figure()
     for cat in CATEGORIES:
         sub = features_df[features_df["category"] == cat]
@@ -183,15 +210,20 @@ def build_lab_boxplot(features_df: pd.DataFrame) -> go.Figure:
             )
         )
 
-    _apply_light_layout(fig, "Sebaran Rata-Rata CIE L*a*b* Antar Kondisi Kematangan", height=375)
+    _apply_light_layout(fig, cfg["title"], height=375)
     fig.update_layout(
         boxmode="group",
         margin=dict(l=55, r=20, t=92, b=48),
         legend=dict(orientation="h", y=1.04, yanchor="bottom", x=0.5, xanchor="center"),
     )
-    fig.update_xaxes(title_text="Komponen Warna CIE Lab", linecolor="#D4D4D8")
+    fig.update_xaxes(title_text=cfg["xaxis"], linecolor="#D4D4D8")
     fig.update_yaxes(title_text="Nilai Rata-Rata ROI", showgrid=True, gridcolor="#F1F5F9", linecolor="#D4D4D8")
     return fig
+
+
+def build_lab_boxplot(features_df: pd.DataFrame) -> go.Figure:
+    """Wrapper kompatibilitas untuk boxplot rata-rata CIE L*a*b*."""
+    return build_color_boxplot(features_df, "Lab")
 
 
 def build_glcm_comparison_chart(features_df: pd.DataFrame) -> go.Figure:
